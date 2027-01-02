@@ -1003,7 +1003,9 @@ select:focus-visible {
   width: 1px;
   transform: translateX(-50%);
   background: var(--line);
-  transition: background-color 120ms var(--ease-out), width 120ms var(--ease-out);
+  /* Thickened with scaleX, not width: a width change lays the page out again
+     on every frame (emil-design-eng, #422). */
+  transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .content-grid-divider-grip {
@@ -1019,10 +1021,18 @@ select:focus-visible {
   transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
-.content-grid-divider:hover::before,
 .content-grid-divider:focus-visible::before {
-  width: 2px;
+  transform: translateX(-50%) scaleX(2);
   background: var(--blue);
+}
+
+/* A tap fires :hover and keeps it, so only a pointer that can hover gets the
+   hover state; focus and dragging still show it on every device (#422). */
+@media (hover: hover) and (pointer: fine) {
+  .content-grid-divider:hover::before {
+    transform: translateX(-50%) scaleX(2);
+    background: var(--blue);
+  }
 }
 
 .content-grid-divider:focus-visible .content-grid-divider-grip {
@@ -1038,7 +1048,7 @@ select:focus-visible {
 }
 
 .content-grid-divider[data-dragging="true"]::before {
-  width: 2px;
+  transform: translateX(-50%) scaleX(2);
   background: var(--blue-deep);
 }
 
