@@ -3472,6 +3472,21 @@ benchmarks:
       A reward predicted for one image is not agreement with human rankings.
       The 137,000 expert comparisons describe training, not the test set.
 
+  # #1860: the catalog had this benchmark only as EvalScope's HPD-v2, named
+  # after its dataset. Yixiong Chen, whom the issue names, is a co-author.
+  - id: hps_v2
+    name: HPS v2
+    aliases: ["Human Preference Score v2", "HPSv2", "Human Preference Score v2: A Solid Benchmark for Evaluating Human Preferences of Text-to-Image Synthesis"]
+    domain: text-to-image
+    url: https://arxiv.org/abs/2306.09341
+    released: 2023-06-15
+    caveat: >-
+      HPS v2 scores generated images with a CLIP model fine-tuned on HPD v2's
+      human preference choices, over four prompt styles (animation, concept
+      art, painting, photo). It is a learned predictor of preference, not a
+      human rating. Scores from the HPS v2 and HPS v2.1 scorers are on
+      different models and are not comparable; EvalScope reports HPS v2.1.
+
   # The challenge page links separate papers for FutureX and FutureX Pro:
   # https://futurex-ai.github.io/
   - id: futurex

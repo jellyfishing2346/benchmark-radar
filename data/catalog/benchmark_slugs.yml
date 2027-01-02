@@ -5062,6 +5062,7 @@ benchmarks:
   model-reports:hmmt: hmmt
   model-reports:honeybench_v0_2_alpha: honeybench-v0-2-alpha
   model-reports:horizonmath: horizonmath-2
+  model-reports:hps_v2: hps-v2
   model-reports:human_sxs_image_elo: human-sxs-image-elo-internal
   model-reports:humanebench: humanebench
   model-reports:humaneval: humaneval-2
