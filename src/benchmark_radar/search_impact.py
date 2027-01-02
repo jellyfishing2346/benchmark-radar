@@ -27,9 +27,12 @@ file, so the CLI, HTTP and site searches share one order (docs/query-surfaces.md
 
 from __future__ import annotations
 
+import json
 import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 # Read from GitHub and Hugging Face, each on or before the record's ``collected_by``.
@@ -105,6 +108,37 @@ def impact_counts(record: dict[str, Any]) -> dict[str, int | str]:
     return counts
 
 
+# The library taxonomy names each direction and its group. Read here, not
+# through library_directions, which imports catalog and so this module.
+LIBRARY_TAXONOMY_PATH = Path("data/catalog/claire_library_categories.json")
+
+
+@lru_cache(maxsize=4)
+def _direction_words(path: Path = LIBRARY_TAXONOMY_PATH) -> dict[str, str]:
+    """Each direction id with its taxonomy name and group, as search words."""
+    if not path.exists():
+        return {}
+    taxonomy = json.loads(path.read_text(encoding="utf-8")).get("taxonomy") or {}
+    words = {}
+    for category in taxonomy.get("categories") or []:
+        parts = (category["id"], category.get("name"), category.get("group"))
+        words[category["id"]] = " ".join(str(part) for part in parts if part)
+    return words
+
+
+def direction_terms(direction: str | None) -> str | None:
+    """The words a query can match a primary direction by (#1545).
+
+    A direction's id alone is a slug such as ``code-generation``, so "coding"
+    missed HumanEval although the taxonomy files that direction under the
+    ``coding`` group. The id, the taxonomy's name ("Code Generation") and its
+    group all count; no synonym is added that the taxonomy does not state.
+    """
+    if not direction:
+        return None
+    return _direction_words().get(direction, direction)
+
+
 def primary_direction(record: dict[str, Any]) -> str | None:
     """The record's primary library direction, such as ``finance-legal``."""
     direction = record.get("library_direction") or {}
@@ -149,11 +183,13 @@ def impact_scores(records: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]
 def search_order_fields(record: dict[str, Any], impact: dict[str, Any] | None) -> dict[str, Any]:
     """The fields a search order reads, added to a catalog record (#1545).
 
-    The website's search file carries ``impact`` and ``primary_direction``
-    too, so site/assets/catalog-search.js orders by the same values.
+    The website's search file carries ``impact``, ``primary_direction`` and
+    ``direction_terms`` too, so site/assets/catalog-search.js orders by the same
+    values.
     """
     return {
         "impact": impact["score"] if impact else UNKNOWN_IMPACT,
         "impact_signals": impact["signals"] if impact else {},
         "primary_direction": primary_direction(record),
+        "direction_terms": direction_terms(primary_direction(record)),
     }

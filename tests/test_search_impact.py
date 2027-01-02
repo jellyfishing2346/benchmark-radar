@@ -130,6 +130,7 @@ def test_order_fields_ride_on_records_without_signals():
         "impact": UNKNOWN_IMPACT,
         "impact_signals": {},
         "primary_direction": None,
+        "direction_terms": None,
     }
 
 
@@ -229,3 +230,21 @@ def test_internal_benchmarks_demote_behind_public_ones_without_hiding_exact_matc
         ("real", "world", "finance", "internal"),
     )[0]
     assert exact_internal < other_public
+
+
+def test_a_query_matches_a_direction_by_its_taxonomy_name_and_group():
+    # #1545: "code-generation" sits in the taxonomy's "coding" group, so a
+    # one-word "coding" search treats HumanEval as on topic; the slug alone did
+    # not contain the word. Nothing outside the taxonomy is added.
+    record = {
+        "key": "model-reports:humaneval",
+        "name": "HumanEval",
+        "library_direction": {"primary": "code-generation"},
+    }
+    fields = search_order_fields(record, None)
+    assert fields["direction_terms"] == "code-generation Code Generation coding"
+    relevance = (0, -1.0, 0.0, 3)
+    _, explanation = search_order_key("impact", relevance, {**record, **fields}, ("coding",))
+    assert explanation["on_topic"] is True
+    _, explanation = search_order_key("impact", relevance, {**record, **fields}, ("medical",))
+    assert explanation["on_topic"] is False

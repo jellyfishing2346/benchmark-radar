@@ -975,6 +975,8 @@ BENCHMARK_SEARCH_FIELDS = (
     "impact",
     "impact_counts",
     "primary_direction",
+    # The direction's taxonomy name and group, which a query can match (#1545).
+    "direction_terms",
 )
 
 
@@ -1014,6 +1016,7 @@ def with_search_order(index: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "impact": fields["impact"],
                 **({"impact_counts": counts} if counts else {}),
                 "primary_direction": fields["primary_direction"],
+                "direction_terms": fields["direction_terms"],
             }
         )
     return rows

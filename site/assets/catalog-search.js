@@ -257,7 +257,7 @@ function sortKey(document, queryTokens, corpus) {
     ["has_paper", "has_repo", "has_dataset"].filter((field) => record[field]).length;
   const name = String(record.name || "");
   const missing = queryTokens.filter((token) => !matched.has(token));
-  const direction = new Set(searchTokens(String(record.primary_direction || "")));
+  const direction = new Set(searchTokens(String(record.direction_terms || record.primary_direction || "")));
   const onTopic = nameTier <= 2 || (direction.size > 0 && queryTokens.every((token) => direction.has(token)));
   // Exactness per name: the name tier reads name and aliases as one token run.
   const exact = [record.name, ...(Array.isArray(record.aliases) ? record.aliases : [])]

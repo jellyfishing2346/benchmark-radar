@@ -92,7 +92,8 @@ SEARCH_AXES = ("subject", "skill", "interaction", "goal")
 COMPACT_DESCRIPTION_CHARS = 200
 SEARCH_SORT_DESCRIPTIONS = {
     "impact": (
-        "exact name matches first, then records matched by name or primary direction, "
+        "exact name matches first, then records matched by name or by their primary "
+        "direction's id, taxonomy name or group, "
         "then retrieval score weighted by impact (disclosed signals as percentiles; "
         "unknown counts as average)"
     ),
@@ -1426,8 +1427,9 @@ def search_order_key(
     ``impact`` (#1545) keeps an exact name match first, so a reader typing a
     benchmark's name still gets it. Next come records on the query's topic:
     matched by name (prefix or token sequence) or with every query word in their
-    primary direction, so a famous benchmark that lists "finance" among five
-    categories does not outrank finance benchmarks. Within each group the
+    primary direction's id, taxonomy name or group (``direction_terms``), so a
+    famous benchmark that lists "finance" among five categories does not outrank
+    finance benchmarks. Within each group the
     retrieval score is weighted by the impact score (``impact_weighted``,
     between 0.75x and 1.25x), so impact lifts established benchmarks without
     overriding how well a record matches. Ordering by impact alone put "MATH"
@@ -1446,7 +1448,7 @@ def search_order_key(
     # prefix match for its own name. Exactness is judged per name.
     names = [record.get("name"), *(record.get("aliases") or [])]
     exact = any((_name_match(_tokens(name), query_tokens) or (None,))[0] == 0 for name in names)
-    direction = set(_tokens(record.get("primary_direction")))
+    direction = set(_tokens(record.get("direction_terms") or record.get("primary_direction")))
     on_topic = name_tier <= 2 or (bool(direction) and set(query_tokens) <= direction)
     internal = is_internal_benchmark(record)
     impact = record.get("impact")
