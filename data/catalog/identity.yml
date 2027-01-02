@@ -920,6 +920,24 @@ equivalent:
       CritPT as a Qwen-reported mathematical reasoning benchmark, and its
       GLM-5.2 score (0.167) does not match GLM-5.2's own model card (20.9).
 
+  # #1860: HPS v2 was missing; the catalog had it only as EvalScope's HPD-v2.
+  - group_id: hps_v2
+    basis: reviewer_asserted
+    members: [evalscope:hpdv2, model-reports:hps_v2]
+    inherit_from: model-reports:hps_v2
+    anchors: [arxiv:2306.09341]
+    reviewed_by: jellyfishing2346
+    reviewed_at: 2027-01-02
+    note: >-
+      Both are the text-to-image benchmark from Wu et al., "Human Preference
+      Score v2: A Solid Benchmark for Evaluating Human Preferences of
+      Text-to-Image Synthesis" (arXiv:2306.09341), which benchmarks
+      text-to-image models by scoring their images with HPS v2, a preference
+      model trained on the paper's HPD v2 dataset (Table 7). EvalScope's HPD-v2
+      page (https://evalscope.readthedocs.io/en/latest/benchmarks/hpdv2.html)
+      describes the same benchmark under the dataset's name: text-to-image
+      generation scored with the HPSv2.1 metric, 3,200 samples.
+
 # Related, cross-linked, never merged. Two kinds share this block:
 #
 # The first three are the OpenCompass-internal anchor-sharing pairs from
